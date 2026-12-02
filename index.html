@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hamborghini - BURGER CAR | نظام الكاشير</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#f59e0b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Hamborghini POS" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: #0c0c0e;
+      --surface: #16161a;
+      --surface-2: #1f1f25;
+      --border: #2c2c35;
+      --amber: #f59e0b;
+      --amber-hover: #d97706;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --text: #f4f4f6;
+      --muted: #9ca3af;
+      --danger: #ef4444;
+      --success: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* شاشة تسجيل الدخول */
+    #loginScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, rgba(245, 158, 11, 0.16), transparent 55%), var(--bg);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+
+    .brand-logo-circle {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fbbf24, #b45309);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      color: #111;
+      font-weight: 900;
+      border: 3px solid rgba(251, 191, 36, 0.45);
+    }
+
+    .brand-title {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--amber);
+      letter-spacing: 0.5px;
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      letter-spacing: 3px;
+      color: var(--muted);
+      margin-bottom: 20px;
+      font-weight: 700;
+    }
+
+    .form-group {
+      text-align: right;
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .input-control {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-control:focus {
+      border-color: var(--amber);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.2s, opacity 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--amber);
+      color: #111;
+      width: 100%;
+      padding: 12px;
+    }
+
+    .btn-primary:hover {
+      background: var(--amber-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--amber);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #08190e;
+    }
+
+    .error-msg {
+      color: #f87171;
+      font-size: 13px;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+
+    /* التطبيق الرئيسي */
+    #posApp {
+      display: none;
+      min-height: 100vh;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fbbf24, #b45309);
+      color: #111;
+      font-weight: 900;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 18px;
+      padding: 18px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    @media (max-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* قسم المنيو */
+    .menu-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .search-box {
+      width: 100%;
+    }
+
+    .categories-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cat-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .cat-btn.active, .cat-btn:hover {
+      background: var(--amber);
+      color: #111;
+      border-color: var(--amber);
+    }
+
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .item-card:hover {
+      border-color: rgba(245, 158, 11, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .item-cat-tag {
+      display: inline-block;
+      font-size: 11px;
+      color: var(--amber);
+      background: var(--amber-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .item-name {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .item-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .item-price-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .price-btn {
+      flex: 1;
+      min-width: 90px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .price-btn:hover {
+      background: var(--amber);
+      color: #111;
+      border-color: var(--amber);
+    }
+
+    /* لوحة الطلب الحالي */
+    .order-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      height: fit-content;
+      position: sticky;
+      top: 82px;
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .order-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 330px;
+      overflow-y: auto;
+      padding-left: 2px;
+    }
+
+    .order-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .order-row-title {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .order-row-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .qty-btn:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .order-summary {
+      border-top: 1px dashed var(--border);
+      padding-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .total-amount {
+      color: var(--amber);
+      font-size: 20px;
+    }
+
+    .order-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* النوافذ المنبثقة */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .sale-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* تصميم الريسيت الحراري */
+    #receiptArea {
+      display: none;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+
+      #receiptArea, #receiptArea * {
+        visibility: visible !important;
+      }
+
+      #receiptArea {
+        display: block !important;
+        position: fixed;
+        inset: 0;
+        width: 80mm;
+        max-width: 80mm;
+        margin: 0 auto;
+        padding: 8px 6px;
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-family: "Courier New", Courier, monospace;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+    }
+
+    .receipt-box {
+      width: 100%;
+      max-width: 300px;
+      margin: 0 auto;
+      background: #fff;
+      color: #000;
+      padding: 14px 10px;
+      border-radius: 8px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .receipt-top {
+      text-align: center;
+      border-bottom: 1px dashed #000;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+
+    .receipt-logo-img {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 6px;
+      border-radius: 50%;
+    }
+
+    .receipt-store-name {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+
+    .receipt-store-sub {
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .receipt-meta {
+      font-size: 11px;
+      margin-bottom: 8px;
+      border-bottom: 1px dashed #000;
+      padding-bottom: 8px;
+    }
+
+    .receipt-items {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed #000;
+      padding-bottom: 10px;
+    }
+
+    .receipt-item-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+      font-weight: 700;
+    }
+
+    .receipt-total-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 900;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed #000;
+      padding-bottom: 8px;
+    }
+
+    .receipt-footer {
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة تسجيل الدخول -->
+  <section id="loginScreen">
+    <div class="login-card">
+      <div class="brand-logo-circle">H</div>
+      <div class="brand-title">Hamborghini</div>
+      <div class="brand-subtitle">BURGER - CAR</div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="usernameInput">اسم المستخدم</label>
+          <input type="text" id="usernameInput" class="input-control" placeholder="أدخل اسم المستخدم" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="passwordInput">كلمة المرور</label>
+          <input type="password" id="passwordInput" class="input-control" placeholder="أدخل كلمة المرور" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary">دخول إلى نظام الكاشير</button>
+        <div id="loginError" class="error-msg"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- تطبيق الكاشير الرئيسي -->
+  <div id="posApp">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="topbar-badge">H</div>
+        <div>
+          <div style="font-weight: 900; font-size: 17px; color: var(--amber);">Hamborghini - BURGER CAR</div>
+          <div style="font-size: 12px; color: var(--muted);">دوران النادي بجوار كريب ووافل | 01067491239</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-secondary" onclick="openModal('salesModal')">سجل المبيعات</button>
+        <button class="btn btn-secondary" onclick="openModal('settingsModal')">إعدادات الدخول</button>
+        <button class="btn btn-danger" onclick="logout()">تسجيل الخروج</button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- قسم المنيو -->
+      <section>
+        <div class="menu-controls">
+          <input type="text" id="searchInput" class="input-control search-box" placeholder="ابحث عن صنف في المنيو (مثال: كلاسيك، زنجر، بطاطس، صوص)..." oninput="renderMenu()" />
+          <div id="categoriesBar" class="categories-bar"></div>
+        </div>
+        <div id="menuGrid" class="items-grid"></div>
+      </section>
+
+      <!-- قسم الأوردر الحالي -->
+      <aside class="order-panel">
+        <div class="order-header">
+          <h3 style="font-size: 16px; font-weight: 800;">الأوردر الحالي</h3>
+          <span id="orderCountBadge" style="font-size: 12px; color: var(--amber); font-weight: 700;">0 أصناف</span>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 4px;">
+          <label for="customerName">اسم العميل (اختياري)</label>
+          <input type="text" id="customerName" class="input-control" placeholder="اسم العميل" />
+        </div>
+
+        <div class="form-group" style="margin-bottom: 4px;">
+          <label for="orderNote">ملاحظات الأوردر (اختياري)</label>
+          <input type="text" id="orderNote" class="input-control" placeholder="مثال: بدون هالبينو / زيادة صوص" />
+        </div>
+
+        <div id="orderList" class="order-list">
+          <div style="text-align: center; color: var(--muted); padding: 24px 8px; font-size: 13px;">
+            اختر أصنافاً من المنيو لبدء الأوردر
+          </div>
+        </div>
+
+        <div class="order-summary">
+          <span>الإجمالي المطلوب:</span>
+          <span id="orderTotal" class="total-amount">0 ج.م</span>
+        </div>
+
+        <div class="order-actions">
+          <button class="btn btn-secondary" onclick="clearOrder()">تفريغ الأوردر</button>
+          <button class="btn btn-success" onclick="printCurrentOrder()">طباعة الريسيت</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- نافذة سجل المبيعات -->
+  <div id="salesModal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'salesModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 style="font-size: 16px; font-weight: 800;">سجل فواتير المبيعات</h3>
+        <button class="btn btn-secondary" onclick="closeModal('salesModal')">إغلاق</button>
+      </div>
+      <div id="salesSummaryBox" style="background: var(--surface-2); padding: 12px; border-radius: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; font-weight: 800;"></div>
+      <div id="salesListBox"></div>
+      <div style="margin-top: 12px; text-align: left;">
+        <button class="btn btn-danger" onclick="clearSalesHistory()">مسح سجل المبيعات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إعدادات اسم المستخدم وكلمة المرور -->
+  <div id="settingsModal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'settingsModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 style="font-size: 16px; font-weight: 800;">تغيير اسم المستخدم وكلمة المرور</h3>
+        <button class="btn btn-secondary" onclick="closeModal('settingsModal')">إغلاق</button>
+      </div>
+      <form id="credentialsForm">
+        <div class="form-group">
+          <label for="newUsername">اسم المستخدم الجديد</label>
+          <input type="text" id="newUsername" class="input-control" required />
+        </div>
+        <div class="form-group">
+          <label for="newPassword">كلمة المرور الجديدة</label>
+          <input type="password" id="newPassword" class="input-control" required />
+        </div>
+        <button type="submit" class="btn btn-primary">حفظ البيانات الجديدة</button>
+        <div id="settingsMsg" style="margin-top: 10px; font-size: 13px; color: var(--success);"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- منطقة طباعة الريسيت -->
+  <div id="receiptArea"></div>
+
+  <script>
+    const STORE_INFO = {
+      name: "Hamborghini",
+      tagline: "BURGER - CAR",
+      address: "دوران النادي بجوار كريب ووافل",
+      phone: "01067491239",
+      logoSrc: "icon-192.png"
+    };
+
+    const MENU_ITEMS = [
+      // برجر لحم
+      { id: "b1", category: "برجر لحم", name: "1. كلاسيك تشيز برجر", desc: "قطعة لحم + صوص + خس + باكت بطاطس", singlePrice: 110, doublePrice: 145 },
+      { id: "b2", category: "برجر لحم", name: "2. سموكي تشيز برجر", desc: "قطعة لحم + صوص + خس + بصل مكرمل + باكت بطاطس", singlePrice: 120, doublePrice: 155 },
+      { id: "b3", category: "برجر لحم", name: "3. بيف بيكون تشيز برجر", desc: "قطعة لحم + صوص + خس + بيف بيكون + باكت بطاطس", singlePrice: 125, doublePrice: 160 },
+      { id: "b4", category: "برجر لحم", name: "4. رينجز تشيز برجر", desc: "قطعة لحم + صوص + خس + حلقتين بصل + باكت بطاطس", singlePrice: 130, doublePrice: 165 },
+      { id: "b5", category: "برجر لحم", name: "5. ستيكس تشيز برجر", desc: "قطعة لحم + صوص + خس + قطعتين موتزاريلا + باكت بطاطس", singlePrice: 125, doublePrice: 160 },
+      { id: "b6", category: "برجر لحم", name: "6. مشروم تشيز برجر", desc: "قطعة لحم + صوص + خس + مشروم + باكت بطاطس", singlePrice: 130, doublePrice: 165 },
+      { id: "b7", category: "برجر لحم", name: "7. سبايسي هالبينو تشيز برجر", desc: "قطعة لحم + صوص + خس + هالبينو + باكت بطاطس", singlePrice: 125, doublePrice: 160 },
+
+      // برجر فراخ
+      { id: "c1", category: "برجر فراخ", name: "1. كريسبي تشيكن", desc: "قطعتين فراخ + صوص + خس + باكت بطاطس", singlePrice: 100, doublePrice: null },
+      { id: "c2", category: "برجر فراخ", name: "2. تركي تشيكن", desc: "قطعتين فراخ + صوص + خس + باكت بطاطس", singlePrice: 120, doublePrice: null },
+      { id: "c3", category: "برجر فراخ", name: "3. زنجر تشيكن", desc: "قطعتين فراخ حارة + صوص + خس + باكت بطاطس", singlePrice: 110, doublePrice: null },
+      { id: "c4", category: "برجر فراخ", name: "4. كوردون بلو", desc: "قطعتين كوردون + صوص + خس + باكت بطاطس", singlePrice: 110, doublePrice: null },
+
+      // جديد
+      { id: "n1", category: "جديد", name: "مكس همبورجيني", desc: "قطعة لحم + قطعتين فراخ + صوص + خس + باكت بطاطس", singlePrice: 170, doublePrice: null },
+      { id: "n2", category: "جديد", name: "همبورجيني سبيشيال", desc: "قطعتين لحم + بيف بيكون + وش موتزاريلا + 2 أصابع موتزاريلا", singlePrice: 190, doublePrice: null },
+
+      // سندوتشات فرنساوي
+      { id: "f1", category: "سندوتشات فرنساوي", name: "بطاطس", desc: "بطاطس + صوص + خس", singlePrice: 35, doublePrice: null },
+      { id: "f2", category: "سندوتشات فرنساوي", name: "بطاطس موتزاريلا", desc: "بطاطس + صوص + خس + وش موتزاريلا", singlePrice: 45, doublePrice: null },
+      { id: "f3", category: "سندوتشات فرنساوي", name: "بطاطس مكس جبن", desc: "بطاطس + صوص + خس + مكس جبن", singlePrice: 55, doublePrice: null },
+      { id: "f4", category: "سندوتشات فرنساوي", name: "كرسبي فرايز", desc: "قطعة فراخ + بطاطس + صوص + خس", singlePrice: 75, doublePrice: null },
+      { id: "f5", category: "سندوتشات فرنساوي", name: "ناجتس", desc: "قطعتين ناجتس + صوص + خس", singlePrice: 50, doublePrice: null },
+      { id: "f6", category: "سندوتشات فرنساوي", name: "سجق شرقي", desc: "سجق + صوص + خس", singlePrice: 45, doublePrice: null },
+      { id: "f7", category: "سندوتشات فرنساوي", name: "سوسيس موتزاريلا", desc: "سوسيس + صوص + خس + وش موتزاريلا", singlePrice: 60, doublePrice: null },
+
+      // المقبلات
+      { id: "s1", category: "المقبلات", name: "موتزاريلا ستيكس", desc: "مقبلات مقرمشة", singlePrice: 50, doublePrice: null },
+      { id: "s2", category: "المقبلات", name: "لوديد فرايز", desc: "بطاطس محملة بالإضافات", singlePrice: 85, doublePrice: null },
+      { id: "s3", category: "المقبلات", name: "بطاطس مقلية", desc: "باكت بطاطس مقلية", singlePrice: 20, doublePrice: null },
+      { id: "s4", category: "المقبلات", name: "حلقات بصل", desc: "حلقات بصل مقرمشة", singlePrice: 40, doublePrice: null },
+      { id: "s5", category: "المقبلات", name: "ناجتس كاب", desc: "قطع ناجتس", singlePrice: 40, doublePrice: null },
+      { id: "s6", category: "المقبلات", name: "ناجتس فرايز", desc: "ناجتس مع بطاطس", singlePrice: 50, doublePrice: null },
+
+      // الاضافات
+      { id: "a1", category: "الاضافات", name: "صوص", desc: "إضافة صوص", singlePrice: 30, doublePrice: null },
+      { id: "a2", category: "الاضافات", name: "مشروم", desc: "إضافة مشروم", singlePrice: 20, doublePrice: null },
+      { id: "a3", category: "الاضافات", name: "بيف بيكون", desc: "إضافة بيف بيكون", singlePrice: 30, doublePrice: null },
+      { id: "a4", category: "الاضافات", name: "سموكي تركي", desc: "إضافة سموكي تركي", singlePrice: 20, doublePrice: null },
+      { id: "a5", category: "الاضافات", name: "هالبينو", desc: "إضافة هالبينو", singlePrice: 15, doublePrice: null }
+    ];
+
+    const CATEGORIES = ["الكل", "برجر لحم", "برجر فراخ", "جديد", "سندوتشات فرنساوي", "المقبلات", "الاضافات"];
+
+    const STORAGE_KEYS = {
+      auth: "hamborghini_auth_v1",
+      session: "hamborghini_logged_in_v1",
+      sales: "hamborghini_sales_v1"
+    };
+
+    let selectedCategory = "الكل";
+    let currentOrder = [];
+
+    function getCredentials() {
+      const saved = localStorage.getItem(STORAGE_KEYS.auth);
+      if (saved) {
+        try {
+          return JSON.parse(saved);
+        } catch (e) {}
+      }
+      const defaults = { username: "admin", password: "1234" };
+      localStorage.setItem(STORAGE_KEYS.auth, JSON.stringify(defaults));
+      return defaults;
+    }
+
+    function initAppState() {
+      const creds = getCredentials();
+      document.getElementById("newUsername").value = creds.username;
+      document.getElementById("newPassword").value = creds.password;
+
+      if (sessionStorage.getItem(STORAGE_KEYS.session) === "true") {
+        showPosScreen();
+      } else {
+        showLoginScreen();
+      }
+    }
+
+    function showLoginScreen() {
+      document.getElementById("loginScreen").style.display = "flex";
+      document.getElementById("posApp").style.display = "none";
+    }
+
+    function showPosScreen() {
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("posApp").style.display = "flex";
+      renderCategories();
+      renderMenu();
+      renderOrder();
+      renderSales();
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const u = document.getElementById("usernameInput").value.trim();
+      const p = document.getElementById("passwordInput").value;
+      const creds = getCredentials();
+
+      if (u === creds.username && p === creds.password) {
+        sessionStorage.setItem(STORAGE_KEYS.session, "true");
+        document.getElementById("loginError").textContent = "";
+        showPosScreen();
+      } else {
+        document.getElementById("loginError").textContent = "اسم المستخدم أو كلمة المرور غير صحيحة";
+      }
+    });
+
+    function logout() {
+      sessionStorage.removeItem(STORAGE_KEYS.session);
+      document.getElementById("passwordInput").value = "";
+      showLoginScreen();
+    }
+
+    document.getElementById("credentialsForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const newUsername = document.getElementById("newUsername").value.trim();
+      const newPassword = document.getElementById("newPassword").value;
+      if (!newUsername || !newPassword) return;
+
+      localStorage.setItem(STORAGE_KEYS.auth, JSON.stringify({ username: newUsername, password: newPassword }));
+      document.getElementById("settingsMsg").textContent = "تم حفظ اسم المستخدم وكلمة المرور بنجاح.";
+      setTimeout(() => {
+        document.getElementById("settingsMsg").textContent = "";
+      }, 2500);
+    });
+
+    function renderCategories() {
+      const bar = document.getElementById("categoriesBar");
+      bar.innerHTML = CATEGORIES.map((cat) => {
+        const activeClass = cat === selectedCategory ? "active" : "";
+        return `<button class="cat-btn ${activeClass}" onclick="selectCategory('${cat}')">${cat}</button>`;
+      }).join("");
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategories();
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const grid = document.getElementById("menuGrid");
+
+      const filtered = MENU_ITEMS.filter((item) => {
+        const matchesCat = selectedCategory === "الكل" || item.category === selectedCategory;
+        const matchesQuery =
+          !query ||
+          item.name.toLowerCase().includes(query) ||
+          item.desc.toLowerCase().includes(query) ||
+          item.category.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 30px;">لا توجد أصناف مطابقة للبحث.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((item) => {
+        const singleLabel = item.doublePrice ? `سنجل (${item.singlePrice} ج.م)` : `${item.singlePrice} ج.م`;
+        const doubleBtn = item.doublePrice
+          ? `<button class="price-btn" onclick="addToOrder('${item.id}', 'دبل', ${item.doublePrice})">دبل (${item.doublePrice} ج.م)</button>`
+          : "";
+
+        return `
+          <div class="item-card">
+            <div>
+              <span class="item-cat-tag">${item.category}</span>
+              <div class="item-name">${item.name}</div>
+              <div class="item-desc">${item.desc}</div>
+            </div>
+            <div class="item-price-actions">
+              <button class="price-btn" onclick="addToOrder('${item.id}', '${item.doublePrice ? "سنجل" : "عادي"}', ${item.singlePrice})">${singleLabel}</button>
+              ${doubleBtn}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addToOrder(itemId, variant, price) {
+      const item = MENU_ITEMS.find((m) => m.id === itemId);
+      if (!item) return;
+
+      const key = `${item.id}_${variant}`;
+      const existing = currentOrder.find((row) => row.key === key);
+
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        currentOrder.push({
+          key,
+          name: item.name,
+          variant: variant === "عادي" ? "" : ` (${variant})`,
+          price,
+          qty: 1
+        });
+      }
+      renderOrder();
+    }
+
+    function changeQty(key, delta) {
+      const idx = currentOrder.findIndex((row) => row.key === key);
+      if (idx === -1) return;
+      currentOrder[idx].qty += delta;
+      if (currentOrder[idx].qty <= 0) {
+        currentOrder.splice(idx, 1);
+      }
+      renderOrder();
+    }
+
+    function clearOrder() {
+      currentOrder = [];
+      document.getElementById("customerName").value = "";
+      document.getElementById("orderNote").value = "";
+      renderOrder();
+    }
+
+    function getOrderTotal() {
+      return currentOrder.reduce((sum, item) => sum + item.price * item.qty, 0);
+    }
+
+    function renderOrder() {
+      const list = document.getElementById("orderList");
+      const totalEl = document.getElementById("orderTotal");
+      const badgeEl = document.getElementById("orderCountBadge");
+
+      const totalQty = currentOrder.reduce((sum, item) => sum + item.qty, 0);
+      badgeEl.textContent = `${totalQty} أصناف`;
+      totalEl.textContent = `${getOrderTotal()} ج.م`;
+
+      if (currentOrder.length === 0) {
+        list.innerHTML = `<div style="text-align: center; color: var(--muted); padding: 24px 8px; font-size: 13px;">اختر أصنافاً من المنيو لبدء الأوردر</div>`;
+        return;
+      }
+
+      list.innerHTML = currentOrder.map((row) => `
+        <div class="order-row">
+          <div>
+            <div class="order-row-title">${row.name}${row.variant}</div>
+            <div class="order-row-sub">${row.price} ج.م × ${row.qty} = <strong>${row.price * row.qty} ج.م</strong></div>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeQty('${row.key}', 1)">+</button>
+            <span style="min-width: 18px; text-align: center; font-weight: 800;">${row.qty}</span>
+            <button class="qty-btn" onclick="changeQty('${row.key}', -1)">-</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function buildReceiptHtml(orderRecord) {
+      const itemsRows = orderRecord.items.map((row) => `
+        <div class="receipt-item-line">
+          <span>${row.qty}x ${row.name}${row.variant}</span>
+          <span>${row.price * row.qty} ج.م</span>
+        </div>
+      `).join("");
+
+      return `
+        <div class="receipt-box">
+          <div class="receipt-top">
+            <img src="${STORE_INFO.logoSrc}" alt="${STORE_INFO.name}" class="receipt-logo-img" onerror="this.style.display='none'" />
+            <div class="receipt-store-name">${STORE_INFO.name}</div>
+            <div class="receipt-store-sub">${STORE_INFO.tagline}</div>
+          </div>
+
+          <div class="receipt-meta">
+            <div>رقم الفاتورة: #${orderRecord.id}</div>
+            <div>التاريخ: ${orderRecord.dateText}</div>
+            ${orderRecord.customer ? `<div>العميل: ${orderRecord.customer}</div>` : ""}
+            ${orderRecord.note ? `<div>ملاحظات: ${orderRecord.note}</div>` : ""}
+          </div>
+
+          <div class="receipt-items">
+            ${itemsRows}
+          </div>
+
+          <div class="receipt-total-line">
+            <span>الإجمالي</span>
+            <span>${orderRecord.total} ج.م</span>
+          </div>
+
+          <div class="receipt-footer">
+            <div>${STORE_INFO.address}</div>
+            <div>تليفون: ${STORE_INFO.phone}</div>
+            <div style="margin-top: 6px;">أهلاً بك في Hamborghini</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function printCurrentOrder() {
+      if (currentOrder.length === 0) {
+        alert("من فضلك أضف أصنافاً إلى الأوردر أولاً.");
+        return;
+      }
+
+      const now = new Date();
+      const record = {
+        id: Math.floor(1000 + Math.random() * 9000),
+        dateText: now.toLocaleString("ar-EG"),
+        customer: document.getElementById("customerName").value.trim(),
+        note: document.getElementById("orderNote").value.trim(),
+        items: currentOrder.map((i) => ({ ...i })),
+        total: getOrderTotal()
+      };
+
+      const sales = getSales();
+      sales.unshift(record);
+      localStorage.setItem(STORAGE_KEYS.sales, JSON.stringify(sales));
+      renderSales();
+
+      document.getElementById("receiptArea").innerHTML = buildReceiptHtml(record);
+      window.print();
+
+      clearOrder();
+    }
+
+    function getSales() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.sales)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function renderSales() {
+      const sales = getSales();
+      const summaryBox = document.getElementById("salesSummaryBox");
+      const listBox = document.getElementById("salesListBox");
+
+      const totalRevenue = sales.reduce((sum, s) => sum + (s.total || 0), 0);
+      summaryBox.innerHTML = `
+        <span>عدد الفواتير: ${sales.length}</span>
+        <span style="color: var(--amber);">إجمالي المبيعات: ${totalRevenue} ج.م</span>
+      `;
+
+      if (sales.length === 0) {
+        listBox.innerHTML = `<div style="text-align: center; color: var(--muted); padding: 20px;">لا توجد فواتير مسجلة حتى الآن.</div>`;
+        return;
+      }
+
+      listBox.innerHTML = sales.map((sale, idx) => `
+        <div class="sale-card">
+          <div>
+            <div style="font-weight: 800;">فاتورة #${sale.id} — ${sale.total} ج.م</div>
+            <div style="font-size: 12px; color: var(--muted);">${sale.dateText}${sale.customer ? ` | ${sale.customer}` : ""}</div>
+          </div>
+          <button class="btn btn-secondary" onclick="reprintSale(${idx})">إعادة طباعة</button>
+        </div>
+      `).join("");
+    }
+
+    function reprintSale(index) {
+      const sales = getSales();
+      const record = sales[index];
+      if (!record) return;
+      document.getElementById("receiptArea").innerHTML = buildReceiptHtml(record);
+      window.print();
+    }
+
+    function clearSalesHistory() {
+      if (!confirm("هل أنت متأكد من مسح سجل المبيعات بالكامل؟")) return;
+      localStorage.removeItem(STORAGE_KEYS.sales);
+      renderSales();
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function closeOnBackdrop(event, id) {
+      if (event.target.id === id) {
+        closeModal(id);
+      }
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.warn("SW registration skipped/failed:", err);
+        });
+      });
+    }
+
+    initAppState();
+  </script>
+</body>
+</html>
